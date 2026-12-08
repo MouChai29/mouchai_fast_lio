@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""
+Wrapper for ros2 run discovery（ROS 2 Humble bug workaround）
+
+ROS 2 Humble 的 ros2pkg.api.get_executable_paths 只在
+<prefix>/lib/<package>/ 下搜索可执行文件，无法发现 ament_python
+安装在 <prefix>/bin/ 下的 entry point。
+
+此脚本作为 data_files 安装到 lib/odom_bridge/，桥接两个目录。
+运行时自包含加载包路径，避免依赖终端环境 PYTHONPATH。
+"""
+import glob
+import os
+import site
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))   # install/.../lib/odom_bridge
+_PREFIX = os.path.dirname(os.path.dirname(_HERE))    # install/odom_bridge
+
+# 1) site-packages（symlink-install 通过 egg-link 指向 build 目录）
+_SITE = os.path.join(_PREFIX, 'lib', 'python3.10', 'site-packages')
+if os.path.isdir(_SITE):
+    sys.path.insert(0, _SITE)
+    site.addsitedir(_SITE)  # 处理 .egg-link 机制
+
+# 2) 兜底：源码包目录（未构建 / 路径异常时）
+_WS = os.path.dirname(os.path.dirname(_PREFIX))      # <ws_root>
+_SRC_PKG = os.path.join(_WS, 'src', 'odom_bridge')
+if os.path.isdir(_SRC_PKG) and _SRC_PKG not in sys.path:
+    sys.path.insert(0, _SRC_PKG)
+
+# 3) 工作区其余包（px4_msgs 等）的 Python 模块路径
+#    ament_python 包:  <prefix>/lib/python3.10/site-packages
+#    rosidl 生成包:    <prefix>/local/lib/python3.10/dist-packages
+for sp in (
+    glob.glob(os.path.join(_WS, 'install', '*', 'lib', 'python3.10', 'site-packages')) +
+    glob.glob(os.path.join(_WS, 'install', '*', 'local', 'lib', 'python3.10', 'dist-packages'))
+):
+    if sp not in sys.path:
+        sys.path.insert(0, sp)
+        site.addsitedir(sp)
+
+# 4) C++ 消息 typesupport 动态库路径（LD_LIBRARY_PATH 缺失时兜底）
+#    Python 进程内修改 os.environ['LD_LIBRARY_PATH'] 不影响 dlopen（glibc 启动时缓存），
+#    因此改为按绝对路径预加载所有工作区 .so（RTLD_GLOBAL），按依赖顺序重试。
+import ctypes
+_loaded_so = set()
+
+
+def _preload(so_path):
+    if so_path in _loaded_so:
+        return True
+    try:
+        ctypes.CDLL(so_path, mode=ctypes.RTLD_GLOBAL)
+        _loaded_so.add(so_path)
+        return True
+    except OSError:
+        return False
+
+
+def _preload_lib_dir(libdir):
+    if not os.path.isdir(libdir):
+        return
+    sos = sorted(f for f in os.listdir(libdir) if f.endswith('.so'))
+    for so in sos:
+        for _ in range(3):  # 多轮重试处理依赖顺序
+            if _preload(os.path.join(libdir, so)):
+                break
+
+
+for _lib_dir in (
+    [os.path.join(_PREFIX, 'lib')]
+    + glob.glob(os.path.join(_WS, 'install', '*', 'lib'))
+):
+    _preload_lib_dir(_lib_dir)
+
+from odom_bridge.odom_to_visual_odom import main
+main()
