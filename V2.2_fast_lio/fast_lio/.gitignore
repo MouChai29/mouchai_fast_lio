@@ -1,0 +1,10 @@
+build
+Log/*.png
+Log/*.txt
+Log/*.csv
+Log/*.pdf
+.vscode/c_cpp_properties.json
+.vscode/settings.json
+__pycache__/
+# 点云与分割产物不入库（每次运行在 PCD/bridgeN/ 下生成，约数十 MB）
+PCD/
