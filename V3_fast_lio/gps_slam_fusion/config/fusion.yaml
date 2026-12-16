@@ -1,0 +1,56 @@
+localization_fusion:
+  ros__parameters:
+    frame_id: "local_enu"
+    gps_fix_topic: "/gps/fix"
+    gps_quality_topic: "/gps/quality"
+    slam_odom_topic: "/Odometry"
+    slam_quality_topic: "/slam/quality"
+    publish_rate: 20.0
+    status_rate: 5.0
+    # Quality freshness timeouts (s)
+    gps_timeout: 2.0
+    slam_timeout: 1.0
+    # GPS levels (score 0..1): EXCELLENT >= 0.80, GOOD >= 0.60, FAIR >= 0.40, POOR >= 0.20
+    gps_excellent_score: 0.80
+    gps_good_score: 0.60
+    gps_fair_score: 0.40
+    gps_poor_score: 0.20
+    slam_tracking_score: 0.50
+    # Adaptive switching thresholds
+    gps_excellent_threshold: 0.80
+    gps_degrade_threshold: 0.50
+    gps_min_usable_score: 0.20
+    slam_reliable_threshold: 0.75
+    slam_min_usable_score: 0.25
+    confirm_time: 0.15
+    transition_duration: 1.0
+    # "switch": GPS/SLAM primary switching with smooth crossfade
+    # "weighted": continuous quality-weighted fusion of both sources
+    fusion_mode: "switch"
+    weighted_power: 2.0
+    weighted_smoothing_tau: 0.35
+    # Mapping mode (enabled by mapping_simulation launch): SLAM-first conservative rules.
+    # On SLAM -> GPS fallback, map writes stop and mapping exits.
+    mapping_mode: false
+    mapping_slam_write_threshold: 0.75
+    mapping_slam_lost_threshold: 0.35
+    mapping_switch_confirm_time: 1.5
+    mapping_recovery_confirm_time: 0.5
+    mapping_gps_min_score: 0.60
+    # ENU origin: replace with NaN for auto-latch from first valid fix
+    origin_lat: .nan
+    origin_lon: .nan
+    origin_alt: .nan
+    # SLAM (camera_init/body) -> local ENU alignment
+    slam_offset_x: 0.0
+    slam_offset_y: 0.0
+    slam_offset_z: 0.0
+    slam_yaw_offset_rad: 0.0
+
+gps_slam_sim_source:
+  ros__parameters:
+    scenario: "sequence"
+    publish_rate: 12.0
+    origin_lat: 30.0
+    origin_lon: 120.0
+    origin_alt: 10.0
