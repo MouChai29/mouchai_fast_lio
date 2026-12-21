@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-16 12:06:18",
+  "estimates": {
+    "/Odometry": {
+      "matched_samples": 128,
+      "ate_rmse": 0.025673282945246418,
+      "ate_mean": 0.023715659330117666,
+      "ate_max": 0.04268963195838813,
+      "rpe_rmse": 0.03132967595418702,
+      "rpe_samples": 116,
+      "rot_rmse_deg": 0.0,
+      "aligned_first": true,
+      "messages": 128
+    },
+    "/localization/fused_odom": {
+      "matched_samples": 145,
+      "ate_rmse": 0.8851653970211946,
+      "ate_mean": 0.5956222366791541,
+      "ate_max": 1.5465577871161114,
+      "rpe_rmse": 0.5777389639194572,
+      "rpe_samples": 133,
+      "rot_rmse_deg": 2.6846553579805446,
+      "aligned_first": true,
+      "messages": 241
+    }
+  },
+  "slam_quality": {
+    "samples": 144,
+    "states": {
+      "tracking": 128,
+      "lost": 16
+    },
+    "verdicts": {
+      "OK": 144
+    },
+    "holding_count": 0,
+    "degenerate_count": 0,
+    "features_min": 0.0,
+    "features_matched_samples": 144,
+    "preprocess_frames": 0,
+    "preprocess_invalid_frames": 0,
+    "preprocess_valid_points": 0,
+    "clock_lidar_jumps": 0,
+    "clock_imu_jumps": 0,
+    "features_mean": 71.11111111111111,
+    "holding_ratio": 0.0,
+    "degenerate_ratio": 0.0
+  },
+  "fusion_status": {
+    "samples": 52,
+    "sources": {
+      "GPS": 34,
+      "SLAM": 18
+    },
+    "mapping_aborted_samples": 0,
+    "mapping_scan_unusable_samples": 0
+  }
+}
