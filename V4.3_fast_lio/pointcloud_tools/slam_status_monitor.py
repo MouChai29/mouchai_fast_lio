@@ -1448,7 +1448,7 @@ class SlamMonitor(_NODE_BASE):
                            self._num(self.odil.yaw)))
         gap_bits = []
         for name, info in (("雷达", radar), ("IMU", imu), ("里程计", odom),
-                           ("点云", cloud), ("融合", fused)):
+                           ("点云", cloud), ("融合", m["fused"])):
             if info.get("gap_count"):
                 gap_bits.append("%s 断流%d次(最近%s 最长%s%s)" % (
                     name, info["gap_count"],
@@ -1762,7 +1762,7 @@ class SlamMonitor(_NODE_BASE):
                     if epoch is not None else "n/a")
         gap_parts = []
         for name, info in (("radar", radar), ("imu", imu), ("odom", odom),
-                           ("cloud", cloud), ("fused", fused)):
+                           ("cloud", cloud), ("fused", m["fused"])):
             if info.get("gap_count"):
                 gap_parts.append(
                     "%s(act=%d n=%d end=%s last=%ss max=%ss last_msg=%s)" % (
