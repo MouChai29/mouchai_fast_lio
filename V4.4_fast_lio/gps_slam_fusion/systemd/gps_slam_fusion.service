@@ -1,0 +1,14 @@
+[Unit]
+Description=UAV localization on boot (FAST-LIO + GPS/SLAM fusion)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=ROS_DOMAIN_ID=42
+ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /home/jetson/ws_ros2/install/setup.bash && exec ros2 launch fast_lio mapping_mid360.launch.py'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

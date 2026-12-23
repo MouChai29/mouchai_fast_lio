@@ -1,0 +1,78 @@
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 3
+        max_iteration: 3
+        filter_size_surf: 0.5
+        filter_size_map: 0.5
+        cube_side_length: 1000.0
+        runtime_pos_log_enable: false
+        map_file_path: "./test.pcd"
+
+        common:
+            lid_topic:  "/livox/lidar"
+            imu_topic:  "/livox/imu"
+            time_sync_en: false         # ONLY turn on when external time synchronization is really not possible
+            time_offset_lidar_to_imu: 0.0 # Time offset between lidar and IMU calibrated by other algorithms, e.g. LI-Init (can be found in README).
+                                        # This param will take effect no matter what time_sync_en is. So if the time offset is not known exactly, please set as 0.0
+
+        preprocess:
+            lidar_type: 1                # 1 for Livox serials LiDAR, 2 for Velodyne LiDAR, 3 for ouster LiDAR, 4 for any other pointcloud input
+            scan_line:  4
+            blind: 0.5
+            timestamp_unit: 3
+            scan_rate: 10
+
+        mapping:
+            acc_cov: 0.1
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree:    360.0
+            det_range:     100.0
+            extrinsic_est_en:  true      # true: enable the online estimation of IMU-LiDAR extrinsic
+            extrinsic_T: [ -0.011, -0.02329, 0.04412 ]
+            extrinsic_R: [ 1., 0., 0.,
+                            0., 1., 0.,
+                            0., 0., 1.]
+
+        publish:
+            path_en: true                # true: publish Path
+            effect_map_en: false         # true: publish Effects
+            map_en: true                 # true: publish Map cloud
+            scan_publish_en:  true       # false: close all the point cloud output
+            dense_publish_en: false      # false: low down the points number in a global-frame point clouds scan.
+            scan_bodyframe_pub_en: true  # true: output the point cloud scans in IMU-body-frame
+
+        pcd_save:
+            pcd_save_en: true
+            interval: -1                 # how many LiDAR frames saved in each pcd file; 
+                                        # -1 : all frames will be saved in ONE pcd file, may lead to memory crash when having too much frames.
+
+        # M5 在线桥梁粗分（默认关闭；关闭时不构造对象、不起线程、不额外发布，纯 FAST_LIO 行为）
+        live_seg:
+            enable: false                # true: 扫描中在线累积统计量并投影片段预览，结束段自动精分
+            snapshot_every: 10           # 每 N 帧做一次快照+投票（10Hz 输入下即 1Hz）
+            preview_sec: 30.0            # 预览 PCD / 预览点云发布最小间隔（秒）
+            vote_voxel: 0.3              # 投票/预览体素边长
+            voxel: 0.4                   # 首访点去重体素边长（统计口径）
+            z_bin: 0.1                   # z 直方图 bin 宽
+            ground_percentile: 1.0       # 地面 z 分位（%）
+            pier_cell: 2.0               # 墩位检测 xy 列边长
+            pier_min_span: 5.0           # 墩列最小垂直跨度（z < cap_floor 内）
+            pier_cell_min_pts: 10        # 单列最小点数
+            pier_min_cluster: 300        # 邻接簇最小点数
+            pier_group_gap: 10.0         # 同墩组列簇 x 中心最大间距
+            cap_height: 2.7              # 盖梁厚度（cap_floor = deck_floor - cap_height）
+            top_nudge: 0.05              # 层界下移量（与批量分割一致）
+            min_girder_band: 1.5         # 无桥面候选时主梁带最小高度
+            fallback_girder_height: 1.7  # 无桥面候选时的主梁高度回退值
+            floor_ratio: 0.10            # 主梁峰向下的层界比例
+            min_top_ratio: 0.06          # 桥面候选最小峰高比例
+            above_margin: 0.5            # 桥面候选需高于主梁峰的余量
+            min_unique_points: 20000     # 稀疏告警阈值（首访唯一点数）
+            min_height: 3.0              # 最小有效高差
+            max_range: 1000.0            # 单点 |xyz| 超限过滤
+            out_dir: ""                  # 空: map_file_path 同目录下 live_seg_out
+            max_points: 8000000          # 累积硬顶（超出冻结累积并置 capacity 告警）
+            max_voxels: 2000000          # 首访体素硬顶

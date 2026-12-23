@@ -1,0 +1,116 @@
+localization_fusion:
+  ros__parameters:
+    frame_id: "local_enu"
+    gps_fix_topic: "/gps/fix"
+    gps_quality_topic: "/gps/quality"
+    slam_odom_topic: "/Odometry"
+    slam_quality_topic: "/slam/quality"
+    publish_rate: 20.0
+    status_rate: 5.0
+    # Quality freshness timeouts (s)
+    gps_timeout: 2.0
+    slam_timeout: 1.0
+    # GPS levels (score 0..1): EXCELLENT >= 0.80, GOOD >= 0.60, FAIR >= 0.40, POOR >= 0.20
+    gps_excellent_score: 0.80
+    gps_good_score: 0.60
+    gps_fair_score: 0.40
+    gps_poor_score: 0.20
+    slam_tracking_score: 0.50
+    # Adaptive switching thresholds
+    gps_excellent_threshold: 0.80
+    gps_degrade_threshold: 0.50
+    gps_min_usable_score: 0.20
+    slam_reliable_threshold: 0.75
+    # 从 GPS/HOLD 切回 SLAM 前必须连续正常，过滤日志中的瞬时假恢复
+    slam_recovery_confirm_time: 2.0
+    # SLAM 仍可用但降级（如重影/高度漂移）时切向 GPS 的确认时间，抑制抖动
+    slam_degrade_confirm_time: 1.0
+    # 按实际最大三维速度设置；连续跳变持续拒绝，超时重捕获后重新锚定
+    gps_max_speed: 8.0
+    # 合法高速飞行的速度门限余量（如 8.16 m/s 巡航不应被误判为跳变）
+    gps_speed_margin: 1.25
+    gps_jump_tolerance: 2.0
+    # 高质量且位置步长合理的新轨迹簇连续稳定后才重新锚定（兼容移动中重捕获）
+    gps_reacquire_confirm_time: 3.0
+    gps_reacquire_max_spread: 3.0
+    # 跨源一致性门控：GPS 可靠但 SLAM 对齐后偏差过大时抑制漂移 SLAM
+    consistency_enabled: true
+    consistency_max_residual: 2.5
+    consistency_release_residual: 1.8
+    consistency_min_gps_score: 0.60
+    slam_min_usable_score: 0.25
+    confirm_time: 0.15
+    # 仅定位模式的内存局部地图恢复先验；建图模式不发布
+    recovery_enabled: true
+    recovery_prior_topic: "/slam/recovery_odometry"
+    recovery_rate_hz: 5.0
+    recovery_min_gps_score: 0.60
+    # SLAM 持续非 tracking（含 holding/relocalizing）超过该时长后也注入 GPS 恢复先验
+    recovery_unhealthy_grace: 1.5
+    transition_duration: 1.0
+    # weighted 为定位默认：双源可信时按质量同时融合，单源可信时自动单独使用；
+    # 两者均不可信时 HOLD。switch 仍可用于仅切换的对比测试。
+    fusion_mode: "weighted"
+    weighted_power: 2.0
+    weighted_smoothing_tau: 0.35
+    # Mapping mode (enabled by mapping_simulation launch): SLAM-first conservative rules.
+    # On SLAM -> GPS fallback, map writes stop and mapping exits.
+    mapping_mode: false
+    mapping_slam_write_threshold: 0.75
+    mapping_slam_lost_threshold: 0.35
+    mapping_switch_confirm_time: 1.5
+    mapping_recovery_confirm_time: 2.0
+    mapping_gps_min_score: 0.60
+    # ENU origin: replace with NaN for auto-latch from first valid fix
+    origin_lat: .nan
+    origin_lon: .nan
+    origin_alt: .nan
+    # SLAM (camera_init/body) -> local ENU alignment
+    slam_offset_x: 0.0
+    slam_offset_y: 0.0
+    slam_offset_z: 0.0
+    slam_yaw_offset_rad: 0.0
+    # FAST-LIO camera_init 偏航由初始朝向决定；有 GPS 时在线估计偏航+平移
+    slam_auto_align: true
+    slam_align_pair_window: 8.0
+    # 与 min_motion 保持一致，避免总位移已满足但配对基线门限更高造成对齐延迟
+    slam_align_min_baseline: 1.5
+    slam_align_min_motion: 1.5
+    slam_align_sync_gap: 0.35
+    slam_align_reset_residual: 5.0
+    slam_align_reset_time: 2.0
+    # 重新标定至少需要连续健康配对数量，避免 pairs=2/3 接受错误 yaw/offset
+    slam_align_min_pairs: 8
+    # 重标定相对旧标定的最大允许跳变；超限拒绝吸收并恢复旧标定
+    slam_align_max_recalib_offset_jump: 3.0
+    slam_align_max_recalib_yaw_jump: 0.6
+    # 拒绝错误重标定后的冷却时间，以及重拟合超时后回退旧标定的时间
+    slam_align_recalib_reject_hold: 10.0
+    slam_align_refit_timeout: 2.0
+    # 独立姿态源（PX4 vehicle_attitude, NED->ENU），SLAM 不可用/门控时维持航向
+    attitude_topic: "/fmu/out/vehicle_attitude"
+    use_px4_attitude: true
+    attitude_timeout: 0.5
+    # 恢复先验姿态协方差：独立姿态可信（低协方差，FAST-LIO 按先验修正 yaw），
+    # 回退 SLAM 姿态时保持 999（仅修正倾角）
+    recovery_trusted_att_cov: 0.05
+    # 无点期间降低恢复先验发布频率
+    recovery_no_points_rate_hz: 1.0
+    # SLAM 姿态与 PX4 独立姿态偏差超过该角度(rad)时回退独立姿态
+    attitude_divergence_max: 0.35
+    # SLAM 逐帧质量判定/配准残差门限
+    slam_residual_warn: 0.8
+    slam_residual_max: 2.0
+    # 地图重影/叠层（当前帧落入初始地图空白高度层的质量占比）与高度上界漂移门限
+    slam_novel_warn: 0.20
+    slam_novel_max: 0.35
+    slam_zdrift_warn: 6.0
+    slam_zdrift_max: 12.0
+
+gps_slam_sim_source:
+  ros__parameters:
+    scenario: "sequence"
+    publish_rate: 12.0
+    origin_lat: 30.0
+    origin_lon: 120.0
+    origin_alt: 10.0
